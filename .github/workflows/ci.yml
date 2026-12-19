@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  firmware:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install the Arm toolchain
+        run: sudo apt-get update && sudo apt-get install -y cmake gcc-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib build-essential
+      - name: Get the Pico SDK
+        run: |
+          git clone --depth 1 --branch 2.1.1 https://github.com/raspberrypi/pico-sdk.git "$RUNNER_TEMP/pico-sdk"
+          git -C "$RUNNER_TEMP/pico-sdk" submodule update --init --depth 1 lib/tinyusb
+      - name: Build
+        env:
+          PICO_SDK_PATH: ${{ runner.temp }}/pico-sdk
+        run: |
+          cmake -S firmware -B firmware/build
+          cmake --build firmware/build -j4 2>&1 | tee build.log
+          ! grep -E "firmware/.*warning" build.log
+          arm-none-eabi-size firmware/build/abyssal_balance.elf
+      - uses: actions/upload-artifact@v4
+        with:
+          name: abyssal_balance.uf2
+          path: firmware/build/abyssal_balance.uf2
+
+  host:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          sudo apt-get update && sudo apt-get install -y tesseract-ocr
+          pip install -r host/requirements.txt
+      - name: Read the example clue
+        run: python host/ocr_host.py --image docs/ocr-original.jpg | tee ocr.txt

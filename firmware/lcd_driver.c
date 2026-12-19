@@ -2,8 +2,13 @@
 #include <stdarg.h>
 #include "pico/stdlib.h"
 #include "hardware/i2c.h"
-#include "lcd_driver.h"
+/* main.c declares the functions it uses; these are the ones this file calls before defining them. */
+void lcd_clear(void);
+void lcd_write_char(char c);
+void lcd_write_string(const char *str);
+void lcd_write_line(uint8_t line, const char *str);
 
+/* 20x4 HD44780 LCD behind a PCF8574 I2C backpack, on i2c0 (GP0 SDA, GP1 SCL). */
 #define LCD_ADDR 0x27
 
 // LCD commands

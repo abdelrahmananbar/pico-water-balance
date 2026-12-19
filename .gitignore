@@ -1,0 +1,4 @@
+firmware/build/
+captures/
+__pycache__/
+*.uf2

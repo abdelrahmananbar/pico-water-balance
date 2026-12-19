@@ -89,6 +89,7 @@ static rfid_status_t rfid_communicate(uint8_t command, uint8_t *send_data,
         default:
             break;
     }
+    (void) irq_en;  /* interrupt-enable bits for ComIEnReg; this driver polls instead */
     
     rfid_write_register(REG_COM_IRQ, 0x7F);    // Clear all interrupt flags
     rfid_clear_bit_mask(REG_FIFO_LEVEL, 0x80); // Flush FIFO
